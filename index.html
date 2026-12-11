@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#12160f" />
+    <title>VESTIGE — a quiet apocalypse</title>
+    <meta name="description" content="A quiet apocalypse: an isometric survival game about the last person in a small town." />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <!-- ───────────── HUD ───────────── -->
+    <div id="hud">
+      <div id="clock" class="panel">
+        <div class="clock-day"><span id="daynum">Day 1</span><span id="weather" class="weather">overcast</span></div>
+        <div class="clock-time"><span id="time">07:20</span><span id="phase" class="phase">morning</span></div>
+        <div id="sunbar"><i id="sunfill"></i></div>
+      </div>
+
+      <div id="place" class="panel">
+        <div class="place-name" id="placename">Sorrel farmhouse</div>
+        <div class="place-sub" id="placesub">the outskirts</div>
+      </div>
+
+      <div id="moodles"></div>
+
+      <div id="hand" class="panel">
+        <div id="handicon" class="hand-icon"></div>
+        <div class="hand-meta">
+          <div id="handname">Bare hands</div>
+          <div id="handsub" class="dim">nothing equipped</div>
+        </div>
+        <div class="hand-bars">
+          <div class="bar tiny"><i id="staminafill"></i></div>
+          <div class="bar tiny hp"><i id="hpfill"></i></div>
+        </div>
+      </div>
+
+      <div id="prompt" class="hidden"><b id="promptkey">E</b><span id="promptlabel">Search</span></div>
+      <div id="toasts"></div>
+      <div id="hintbar">
+        <span><b>WASD</b> move</span><span><b>Shift</b> run</span><span><b>Ctrl</b> sneak</span>
+        <span><b>LMB</b> strike</span><span><b>Space</b> shove</span><span><b>E</b> interact</span>
+        <span><b>I</b> bag</span><span><b>B</b> build</span><span><b>F</b> light</span><span><b>Tab</b> journal</span>
+      </div>
+    </div>
+
+    <!-- touch controls -->
+    <div id="touch" class="hidden">
+      <div id="stick"><div id="stick-knob"></div></div>
+      <div id="tbtns">
+        <button id="btn-attack" class="tbtn">Strike</button>
+        <button id="btn-shove" class="tbtn small">Shove</button>
+        <button id="btn-use" class="tbtn small">Use</button>
+      </div>
+    </div>
+
+    <!-- ───────────── TITLE ───────────── -->
+    <div id="title" class="screen">
+      <div class="title-inner">
+        <div class="kicker">a quiet apocalypse</div>
+        <h1>VESTIGE</h1>
+        <p class="lede">
+          The town is empty. The houses still have their doors. Something walks between them.
+        </p>
+        <div class="menu">
+          <button id="btn-new" class="menu-btn primary">Begin</button>
+          <button id="btn-continue" class="menu-btn">Continue</button>
+          <button id="btn-help" class="menu-btn">How to survive</button>
+        </div>
+        <div class="foot">an isometric survival story · built for a browser</div>
+      </div>
+    </div>
+
+    <!-- ───────────── PANELS ───────────── -->
+    <div id="panel-wrap" class="screen hidden">
+      <div id="panel" class="panel-box">
+        <div class="panel-head">
+          <h2 id="panel-title">Bag</h2>
+          <div class="panel-tabs" id="panel-tabs"></div>
+          <button id="panel-close" class="x">✕</button>
+        </div>
+        <div id="panel-body" class="panel-body"></div>
+        <div id="panel-foot" class="panel-foot"></div>
+      </div>
+    </div>
+
+    <!-- ───────────── PAUSE / DEATH / HELP ───────────── -->
+    <div id="pause" class="screen hidden">
+      <div class="modal">
+        <h2>The house settles</h2>
+        <p class="dim">Paused. The world waits, but not for long.</p>
+        <div class="col">
+          <button id="btn-resume" class="menu-btn primary">Resume</button>
+          <button id="btn-save" class="menu-btn">Save</button>
+          <button id="btn-help2" class="menu-btn">Controls</button>
+          <button id="btn-quit" class="menu-btn danger">Abandon run</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="death" class="screen hidden">
+      <div class="modal death-modal">
+        <div class="kicker">the end of one story</div>
+        <h2 id="death-cause">You died.</h2>
+        <div id="death-stats" class="stats"></div>
+        <p id="death-line" class="dim italic"></p>
+        <button id="btn-again" class="menu-btn primary">Another survivor</button>
+      </div>
+    </div>
+
+    <div id="help" class="screen hidden">
+      <div class="modal help-modal">
+        <h2>How to survive</h2>
+        <div class="help-grid">
+          <div>
+            <h3>Move</h3>
+            <p><b>WASD</b> walk · <b>Shift</b> run (loud) · <b>Ctrl</b> sneak (quiet)</p>
+            <h3>Fight</h3>
+            <p><b>Left mouse</b> strike where you aim · <b>Space</b> shove them off you · <b>F</b> flashlight</p>
+            <h3>Live</h3>
+            <p><b>E</b> search, open, drink, sleep · <b>I</b> bag · <b>B</b> build · <b>Tab</b> journal</p>
+          </div>
+          <div>
+            <h3>The rules</h3>
+            <p>
+              Everything you need is in the houses: food, water, boards, bandages. Water from a tap is tainted
+              until you boil it. A bite is always the end — antibiotics only buy days.
+            </p>
+            <p>
+              Sound carries. A gunshot pulls the whole street. Board the windows before dark and keep a fire
+              between you and the night.
+            </p>
+            <p class="dim">Death is permanent. The town remembers what you left behind.</p>
+          </div>
+        </div>
+        <button id="btn-help-close" class="menu-btn primary">Back</button>
+      </div>
+    </div>
+
+    <script type="module" src="./src/game/main.ts"></script>
+  </body>
+</html>
